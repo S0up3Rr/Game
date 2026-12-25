@@ -954,40 +954,34 @@ for(const {id,name,color} of types){
   tab.onclick=()=>selectType(id);
   tabs.append(tab);
 }
-function navigate(axis,step,keyboard){
-  const tabFocus=tabs.contains(document.activeElement);
-  const wasPlaying=[...rows.values()].some(row=>!row.video.paused&&!row.video.ended);
-  let row;
-  if(axis==='type'){
-    const index=types.findIndex(t=>t.id===type);
-    let next=types[(index+step+types.length)%types.length];
-    if(cinema){
-      for(let i=0;i<types.length&&!moves.some(m=>m.type===next.id);i++){
-        next=types[(types.indexOf(next)+step+types.length)%types.length];
-      }
-      if(next.id===type)return;
+function navigate(step,keyboard){
+  const list=[...rows.values()];
+  const wasPlaying=list.some(row=>!row.video.paused&&!row.video.ended);
+  const index=list.findIndex(row=>row.move.file===focused);
+  let row=index<0 ? (step>0?list[0]:list.at(-1)) : list[index+step];
+  if(!row){
+    // Continue in tab order, entering the previous type at its last move.
+    const start=types.findIndex(t=>t.id===type);
+    for(let n=1;n<=types.length;n++){
+      const next=types[(start+step*n+types.length)%types.length];
+      if(!moves.some(move=>move.type===next.id))continue;
+      if(next.id!==type)selectType(next.id);
+      const group=[...rows.values()];
+      row=step>0?group[0]:group.at(-1);
+      break;
     }
-    selectType(next.id);
-    if(keyboard&&tabFocus)$('#tab-'+next.id).focus({preventScroll:true});
-    row=rows.values().next().value;
-    if(!cinema&&row&&innerHeight<=490)jumpTo(row.move.file);
-  }else{
-    const list=[...rows.values()];
-    const index=list.findIndex(r=>r.move.file===focused);
-    row=list[index+step];
-    if(!row)return;
-    if(playing&&playing!==row.video)playing.pause();
-    if(!cinema)jumpTo(row.move.file);
   }
   if(!row)return;
+  if(playing&&playing!==row.video)playing.pause();
   if(cinema){
     showClip(row);
     row.playFromStart();
     return;
   }
   feed.classList.add('navigated');
+  jumpTo(row.move.file);
   if(wasPlaying)row.playFromStart();
-  if(keyboard&&(!tabFocus||axis==='move')){
+  if(keyboard){
     (row.article.querySelector('.cover:not([hidden])')||row.screen).focus({preventScroll:true});
   }
 }
@@ -1010,8 +1004,7 @@ document.addEventListener('keydown',e=>{
   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();
   if(e.repeat)return;
-  navigate(e.key==='ArrowLeft'||e.key==='ArrowRight'?'type':'move',
-           e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1,true);
+  navigate(e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1,true);
 });
 const surface=$('.shell');
 let gesture=null;
@@ -1034,12 +1027,11 @@ surface.addEventListener('touchmove',e=>{
   }
   if(!g.axis){
     if(Math.max(x,y)<7)return;
-    if(x>y*1.35)g.axis='type';
+    if(x>y*1.35)g.axis='horizontal';
     else if(g.feed&&y>x*1.35&&y/Math.max(1,e.timeStamp-g.time)>.25){
-      const list=[...rows.keys()],i=list.indexOf(focused);
-      if(list[i+(dy<0?1:-1)])g.axis='move';
+      g.axis='vertical';
     }
-    // Leave slow scrolling, edges of the list and diagonal pans to the browser.
+    // Leave slow scrolling and diagonal pans to the browser.
     if(!g.axis||!e.cancelable){gesture=null;releaseJump();return}
   }
   if(e.cancelable)e.preventDefault();
@@ -1051,14 +1043,14 @@ surface.addEventListener('touchend',e=>{
   const p=e.changedTouches[0],dx=p.clientX-g.x,dy=p.clientY-g.y;
   if(cinema){
     if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
-    g.axis=Math.abs(dx)>Math.abs(dy)?'type':'move';
+    g.axis=Math.abs(dx)>Math.abs(dy)?'horizontal':'vertical';
   }
   if(!g.axis)return;
-  const [along,across]=g.axis==='move'?[dy,dx]:[dx,dy];
+  const [along,across]=g.axis==='vertical'?[dy,dx]:[dx,dy];
   if(e.cancelable)e.preventDefault();
   if(Math.abs(along)<42||Math.abs(along)<Math.abs(across)*1.35)return;
-  if(!cinema&&g.axis==='move'&&e.timeStamp-g.time>650){releaseJump();scrollBy(0,-dy);return}
-  navigate(g.axis,along<0?1:-1,false);
+  if(!cinema&&g.axis==='vertical'&&e.timeStamp-g.time>650){releaseJump();scrollBy(0,-dy);return}
+  navigate(along<0?1:-1,false);
 },{passive:false});
 let activeResult=-1;
 function closeSearch(){
