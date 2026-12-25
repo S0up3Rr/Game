@@ -290,7 +290,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
    <div class="rail-head"><svg aria-hidden="true"><use id="type-icon" href="#grass"/></svg><h3 id="current"></h3><span class="count" id="count"></span></div>
    <div id="jump-list"></div>
    <div class="rail-foot">
-    <button class="loop" id="loop" role="switch" aria-checked="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4"/></svg>Loop videos<span class="toggle"></span></button>
+    <button class="loop" id="loop" role="switch" aria-checked="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4"/></svg>Loop videos<span class="toggle"></span></button>
     <button hidden id="help" aria-label="How to add videos" title="How to add videos"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.8 2.8 0 1 1 4.5 2.2c-1.3 1-1.8 1-1.8 2.7m0 3.1v.1"/></svg></button>
    </div>
   </aside>
@@ -324,7 +324,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
     <input type="range" min="0" max="1000" value="0" step="1" class="progress" aria-label="Seek">
     <span class="clock"></span>
     <button class="speed" title="Playback speed" aria-label="Playback speed">1×</button>
-    <button class="repeat" aria-label="Loop videos" title="Loop videos" aria-pressed="false">
+    <button class="repeat" aria-label="Loop videos" title="Loop videos" aria-pressed="true">
      <svg viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4"/></svg>
     </button>
    </div>
@@ -585,7 +585,7 @@ const label = s => s[0].toUpperCase()+s.slice(1).toLowerCase();
 const compare = (a,b)=>b.power-a.power || a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}) || a.file.localeCompare(b.file);
 const feed=$('#feed'), rail=$('#jump-list'), tabs=$('#tabs'), query=$('#query'), results=$('#results');
 const loop=$('#loop'), sync=$('#sync'), picker=$('#folder-input');
-let type='grass', moves=[], rows=new Map(), playing=null, focused='', timer, looping=false;
+let type='grass', moves=[], rows=new Map(), playing=null, focused='', timer, looping=loop.getAttribute('aria-checked')==='true';
 const previewTimes=new Map(originals);
 const published=new Map(originals.map(r=>[r[0],r]));
 function parse(file){
