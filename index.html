@@ -71,6 +71,7 @@ kbd{font:13px/18px monospace;border:1px solid #383c45;color:#a4aab4;border-radiu
 .tab[data-id=shadow][aria-selected=true]{border-color:#ae9396}
 .tab[data-id=earth][aria-selected=true]{border-color:#d18b57}
 :root:has(.tab[data-id=earth][aria-selected=true]),:root:has(.tab[data-id=shadow][aria-selected=true]){--light:color-mix(in srgb,var(--tone) 46%,white)}
+.tab.none:not([aria-selected=true]){opacity:.42}
 .tab[data-id=lightning] svg{color:#382400}
 .tab[data-id=wind] svg{color:#112d46}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(293px,25vw,355px);gap:var(--gap);padding-top:12px;align-items:start;padding-bottom:42px}
@@ -103,7 +104,11 @@ aside{position:sticky;top:var(--offset);min-width:0}
 .rail-head svg{width:23px;height:23px;color:var(--light);stroke-width:2}
 h3{font-size:20px;letter-spacing:-.45px;font-weight:650}
 .count{font-size:13px;margin-left:auto;color:var(--muted);font-weight:500}
-#jump-list{overflow:auto;scrollbar-width:thin;scrollbar-color:#464d55 transparent;max-height:calc(100dvh - var(--offset) - 150px);min-height:106px;display:grid;gap:6px}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;margin-bottom:14px;border:1px solid #32363e;border-radius:10px;background:#15181d}
+.kinds button{height:33px;padding:0 10px;border-radius:7px;font-size:14px;font-weight:600;color:var(--muted);transition:background .15s,color .15s}
+.kinds button:hover{color:white}
+.kinds button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 34%,#1b1e25);color:white}
+#jump-list{overflow:auto;scrollbar-width:thin;scrollbar-color:#464d55 transparent;max-height:calc(100dvh - var(--offset) - 205px);min-height:106px;display:grid;gap:6px}
 .jump{position:relative;width:100%;text-align:left;padding:11px;gap:14px;border:1px solid transparent;border-radius:11px;transition:background .12s}
 .jump:hover{background:#1a1e24}
 .jump:focus-visible{outline-offset:-3px}
@@ -152,6 +157,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
   main{display:flex;flex-direction:column;gap:15px;padding-top:5px}#feed{width:100%}
   aside{position:static;width:100%;display:flex;justify-content:space-between;align-items:center;order:-1}
   #jump-list{display:none}.rail-head,.rail-foot{margin:0;border:0;padding:0}.rail-head{gap:7px;height:auto}
+  .kinds{margin:0}.kinds button{height:29px;font-size:13px}
   h3{font-size:17px}.count{margin-left:3px;font-size:13px}.rail-head svg{width:20px;height:20px}
   .head{min-height:30px;margin-bottom:12px}.tabs-wrap{padding:10px 0 12px}.tab{font-size:13px}
   .search{width:200px}.loop{font-size:13px}.meter i{width:6px}
@@ -176,6 +182,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
 @media(max-width:500px){
   .tab{font-size:13px;gap:5px}.name{display:grid}.info{font-size:12px;padding:0}.info svg{width:14px;height:14px}
   .head{align-items:start}.power{padding-top:4px}
+  aside{flex-wrap:wrap;gap:11px 8px}.kinds{order:3;width:100%}
   .rail-foot{gap:7px}.count{font-size:12px}.loop{font-size:12px;gap:5px}
   .rail-head{gap:5px}.rail-head svg{width:17px}.toggle{width:29px;height:17px}.toggle:after{width:11px;height:11px}
   .loop[aria-checked=true] .toggle:after{transform:translateX(12px)}
@@ -257,6 +264,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
   <symbol id="mind" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
   <symbol id="shadow" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
   <symbol id="special" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6"/></symbol>
+  <symbol id="physical" viewBox="0 0 24 24"><path d="m12 2 2.1 5.6 5-2.7-2.7 5L22 12l-5.6 2.1 2.7 5-5-2.7L12 22l-2.1-5.6-5 2.7 2.7-5L2 12l5.6-2.1-2.7-5 5 2.7Z"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M5 3.8q0-2 1.8-1l14 8.2q1.6 1 0 2l-14 8.2q-1.8 1-1.8-1Z"/></symbol>
   <symbol id="folder" viewBox="0 0 24 24"><path d="M9 20H4q-2 0-2-2V6q0-2 2-2h5l2 2h9q2 0 2 2v3M2 10h15M13 17a4.5 4.5 0 0 1 8.3-1.3M22 13.5v3h-3M22 18.5a4.5 4.5 0 0 1-8.3 1.3M13 22v-3h3"/></symbol>
  </defs>
@@ -284,6 +292,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
   <div id="feed"></div>
   <aside aria-label="Move navigation">
    <div class="rail-head"><svg aria-hidden="true"><use id="type-icon" href="#grass"/></svg><h3 id="current"></h3><span class="count" id="count"></span></div>
+   <div class="kinds" id="kinds" role="group" aria-label="Show physical or special moves"><button data-kind="" aria-pressed="true">All</button><button data-kind="Physical" aria-pressed="false">Physical</button><button data-kind="Special" aria-pressed="false">Special</button></div>
    <div id="jump-list"></div>
    <div class="rail-foot">
     <button class="loop" id="loop" role="switch" aria-checked="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4"/></svg>Loop videos<span class="toggle"></span></button>
@@ -294,7 +303,7 @@ dialog button{background:#393f48;border-radius:7px;padding:9px 18px;font-size:14
 </div>
 <dialog id="instructions" aria-labelledby="help-title">
  <h3 id="help-title">Adding videos</h3>
- <p>Name each MP4 with the move name, type, kind and power. For example, <code>Runaway Log grass special 8.mp4</code>. Save it beside this page.</p>
+ <p>Name each MP4 with the move name, type, kind and power. For example, <code>Runaway Log grass special 8.mp4</code>. Save it in the <b>Physical</b> or <b>Special</b> folder inside <b>Moves</b>.</p>
  <p>Click <b>Sync folder</b> and choose <b>Moves</b>. Chrome and Edge can check the folder every 5 seconds while this page is visible. Allow read access again if asked. In other browsers, select the folder again after changes.</p>
  <p>The library reads the files on this computer. Nothing is uploaded or changed.</p>
  <form method="dialog"><button>Got it</button></form>
@@ -770,7 +779,8 @@ const label = s => s[0].toUpperCase()+s.slice(1).toLowerCase();
 const compare = (a,b)=>b.power-a.power || a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}) || a.file.localeCompare(b.file);
 const feed=$('#feed'), rail=$('#jump-list'), tabs=$('#tabs'), query=$('#query'), results=$('#results');
 const loop=$('#loop'), sync=$('#sync'), picker=$('#folder-input');
-let type='grass', moves=[], rows=new Map(), playing=null, focused='', timer, looping=loop.getAttribute('aria-checked')==='true';
+const kinds=$('#kinds'), folders=new Set(['physical','special']);
+let type='grass', kind='', moves=[], rows=new Map(), playing=null, focused='', timer, looping=loop.getAttribute('aria-checked')==='true';
 const previewTimes=new Map(originals);
 const published=new Map(originals.map(r=>[r[0],r]));
 function parse(file){
@@ -859,7 +869,7 @@ function setupPlayer(row){
   const repeat=row.repeat=screen.querySelector('.repeat');
   const title=screen.querySelector('.player-top');
   title.querySelector('strong').textContent=move.name;
-  title.querySelector('small').textContent=byType.get(move.type).name+'  ·  Power '+move.power;
+  title.querySelector('small').textContent=byType.get(move.type).name+'  ·  '+move.kind+'  ·  Power '+move.power;
   title.querySelector('use').setAttribute('href','#'+move.type);
   screen.tabIndex=-1;
   screen.setAttribute('role','group');screen.setAttribute('aria-label',move.name+' video');
@@ -1012,6 +1022,7 @@ function createRow(move){
   const details=move.name+', '+move.kind+', power '+move.power;
   article.querySelector('h2').textContent=move.name;
   article.querySelector('.info span').textContent=move.kind;
+  article.querySelector('.info use').setAttribute('href','#'+move.kind.toLowerCase());
   article.querySelector('.power strong').textContent=move.power;
   for(let i=0;i<9;i++){
     const bar=document.createElement('i');
@@ -1019,7 +1030,7 @@ function createRow(move){
     article.querySelector('.meter').append(bar);
   }
   jump.querySelector('strong').textContent=move.name;
-  jump.querySelector('small').textContent='Power '+move.power;
+  jump.querySelector('small').textContent=move.kind+' · Power '+move.power;
   jump.setAttribute('aria-label','Jump to '+details);
   jump.onclick=()=>jumpTo(move.file);
   video.setAttribute('aria-label',details);
@@ -1090,8 +1101,9 @@ function createRow(move){
   visibility.observe(video);
   return row;
 }
+const shown=(move,id)=>move.type===id&&(!kind||move.kind===kind);
 function render(keepPosition=false){
-  const group=moves.filter(m=>m.type===type).sort(compare);
+  const group=moves.filter(m=>shown(m,type)).sort(compare);
   const meta=byType.get(type);
   const old=rows;
   const anchor=keepPosition&&old.get(focused);
@@ -1104,7 +1116,9 @@ function render(keepPosition=false){
   for(const tab of tabs.children){
     const active=tab.dataset.id===type;
     tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+    tab.classList.toggle('none',!moves.some(m=>shown(m,tab.dataset.id)));
   }
+  for(const button of kinds.children)button.setAttribute('aria-pressed',String(button.dataset.kind===kind));
   for(const [file,row] of old){
     if(!group.some(m=>m.file===file&&m.version===row.move.version)){
       row.dispose();old.delete(file);
@@ -1120,7 +1134,7 @@ function render(keepPosition=false){
   }
   if(!group.length){
     const empty=document.createElement('p');
-    empty.className='empty';empty.textContent='No '+meta.name+' moves yet.';
+    empty.className='empty';empty.textContent='No '+(kind&&kind.toLowerCase()+' ')+meta.name+' moves yet.';
     feed.append(empty);
   }
   if(anchor&&rows.has(focused)&&scrollY>0)scrollBy(0,rows.get(focused).article.getBoundingClientRect().top-y);
@@ -1135,6 +1149,7 @@ function selectType(id){
   if(!cinema)scrollTo({top:0,behavior:'instant'});
   render();
 }
+for(const button of kinds.children)button.onclick=()=>{kind=button.dataset.kind;selectType(type)};
 for(const {id,name,color} of types){
   const tab=document.createElement('button');
   tab.className='tab';tab.id='tab-'+id;tab.dataset.id=id;
@@ -1156,7 +1171,7 @@ function navigatePlayer(step){
     const start=types.findIndex(t=>t.id===type);
     for(let n=1;n<=types.length;n++){
       const next=types[(start+step*n+types.length)%types.length];
-      if(!moves.some(move=>move.type===next.id))continue;
+      if(!moves.some(move=>shown(move,next.id)))continue;
       if(next.id!==type)selectType(next.id);
       const group=[...rows.values()];
       row=step>0?group[0]:group.at(-1);
@@ -1246,9 +1261,9 @@ query.oninput=()=>{
     item.className='result';item.id='result-'+i;item.setAttribute('role','option');
     const dot=document.createElement('span'),title=document.createElement('strong'),power=document.createElement('small');
     dot.style.background=byType.get(m.type).color;
-    title.textContent=m.name;power.textContent=byType.get(m.type).name+' · '+m.power;
+    title.textContent=m.name;power.textContent=byType.get(m.type).name+' · '+m.kind+' · '+m.power;
     item.append(dot,title,power);
-    item.onclick=()=>{query.blur();selectType(m.type);jumpTo(m.file);rows.get(m.file).article.querySelector('.cover:not([hidden]),.screen.started')?.focus({preventScroll:true})};
+    item.onclick=()=>{query.blur();if(!shown(m,m.type))kind='';selectType(m.type);jumpTo(m.file);rows.get(m.file).article.querySelector('.cover:not([hidden]),.screen.started')?.focus({preventScroll:true})};
     results.append(item);
   }
   if(!matches.length){const p=document.createElement('p');p.textContent='No matching moves';results.append(p)}
